@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Are you happy now? 💖</title>
+<meta name="claude:search" content="A cute, dreamy pink interactive invite card asking 'Are you happy now?'. The No button runs away when you try to tap it, and Yes triggers confetti, hearts and a soft chime. Pastel pink, cream and rose-gold glassmorphism with falling cherry blossom petals.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Playfair+Display:ital,wght@0,600;1,500&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fff6ee; --blush:#ffd9e6; --pink:#ff9fc0; --rose:#d98c9c; --gold:#c99a86; --ink:#7a4455;
+  --glass:rgba(255,255,255,.45); --glass-line:rgba(255,255,255,.8);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --cream:#fff6ee; --ink:#7a4455; }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Quicksand',system-ui,sans-serif; color:var(--ink);
+  background:radial-gradient(circle at 20% 15%,#ffe3ee 0,transparent 45%),
+             radial-gradient(circle at 85% 80%,#ffd0dc 0,transparent 45%),
+             linear-gradient(160deg,var(--cream),var(--blush));
+  display:flex;align-items:center;justify-content:center;
+}
+.bg,.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.fx{z-index:5}
+.float{position:absolute;bottom:-40px;opacity:.0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.7}90%{opacity:.5}100%{transform:translateY(-110vh) rotate(40deg);opacity:0}}
+.fall{position:absolute;top:-30px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
+
+.card{
+  position:relative;z-index:2;width:min(92vw,430px);padding:34px 26px 38px;text-align:center;
+  background:var(--glass);border:1.5px solid var(--glass-line);border-radius:34px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 0 0 6px rgba(255,255,255,.25),0 18px 60px rgba(217,140,156,.35),0 0 70px rgba(255,170,200,.45),inset 0 0 30px rgba(255,255,255,.5);
+  animation:glow 4s ease-in-out infinite alternate;
+}
+@keyframes glow{to{box-shadow:0 0 0 6px rgba(255,255,255,.35),0 18px 60px rgba(217,140,156,.45),0 0 100px rgba(255,170,200,.7),inset 0 0 30px rgba(255,255,255,.6)}}
+.quote{font-family:'Playfair Display',serif;font-style:italic;font-weight:500;font-size:1.05rem;line-height:1.6;color:var(--gold)}
+.sticker{margin:18px auto 8px;width:120px;height:120px;filter:drop-shadow(0 8px 12px rgba(217,140,156,.4));animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(3deg)}}
+h1{font-family:'Pacifico',cursive;font-weight:400;font-size:clamp(2rem,9vw,2.6rem);line-height:1.2;margin:6px 0 26px;
+  background:linear-gradient(120deg,#e8758f,#c99a86 50%,#ff8fb3);-webkit-background-clip:text;background-clip:text;color:transparent;padding:4px 6px}
+.btns{display:flex;gap:16px;justify-content:center;align-items:center;min-height:60px}
+button{font-family:inherit;font-weight:700;font-size:1.1rem;border:0;border-radius:999px;padding:14px 28px;cursor:pointer;color:#fff;touch-action:manipulation;transition:transform .15s}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+#yes{background:linear-gradient(135deg,#ff8fb3,#e8758f);box-shadow:0 8px 20px rgba(232,117,143,.45)}
+#yes:hover{transform:scale(1.08)}
+#yes:active{transform:scale(.96)}
+#no{background:linear-gradient(135deg,#e6b8a8,#c99a86);box-shadow:0 8px 20px rgba(201,154,134,.4);transition:left .35s cubic-bezier(.3,1.6,.5,1),top .35s cubic-bezier(.3,1.6,.5,1)}
+#no.run{position:fixed;z-index:20}
+.view{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.thanks{display:none}
+.thanks p{font-family:'Pacifico',cursive;font-size:clamp(1.5rem,7vw,2rem);line-height:1.5;color:#e8758f;margin-top:10px}
+.beat{font-size:72px;display:inline-block;animation:beat 1s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(232,117,143,.5))}
+@keyframes beat{0%,100%{transform:scale(1) translateY(0)}25%{transform:scale(1.25) translateY(-14px)}50%{transform:scale(.95)}}
+@media (prefers-reduced-motion:reduce){.card,.sticker,.beat{animation:none}}
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<div class="fx" id="fx"></div>
+
+<main class="card" id="card">
+  <div id="ask" class="view">
+    <p class="quote">“Some moments become magical just because you are in them...”</p>
+    <svg class="sticker" viewBox="0 0 120 120" aria-label="A pink bow with sparkles" role="img">
+      <defs><radialGradient id="g" cx="50%" cy="40%"><stop offset="0" stop-color="#ffd1e0"/><stop offset="1" stop-color="#ff8fb3"/></radialGradient></defs>
+      <circle cx="60" cy="62" r="46" fill="#fff" opacity=".6"/>
+      <path d="M60 60 L18 36 Q8 60 18 84 Z" fill="url(#g)" stroke="#e8758f" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M60 60 L102 36 Q112 60 102 84 Z" fill="url(#g)" stroke="#e8758f" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M60 62 L32 86 L40 104 L60 70 L80 104 L88 86 Z" fill="#ffc2d6" stroke="#e8758f" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="60" cy="60" r="12" fill="#ff8fb3" stroke="#e8758f" stroke-width="3"/>
+      <circle cx="56" cy="56" r="3" fill="#fff" opacity=".8"/>
+      <path d="M100 12 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#f3c88f"/>
+      <path d="M16 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#f3c88f"/>
+    </svg>
+    <h1>Are you happy now?</h1>
+    <div class="btns">
+      <button id="yes">Yes 💖</button>
+      <button id="no">No 🙈</button>
+    </div>
+  </div>
+  <div id="thanks" class="thanks">
+    <div class="beat">💖</div>
+    <p>Yay!! You just made my day 100x brighter! ✨🥰💐</p>
+  </div>
+</main>
+
+<script>
+const fx=document.getElementById('fx'), bg=document.getElementById('bg');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Ambient floating hearts & sparkles */
+['💗','✨','🤍','💖','✦','🌸'].forEach(()=>{});
+for(let i=0;i<18;i++){
+  const s=document.createElement('span');
+  s.className='float';
+  s.textContent=['💗','✨','🤍','💖','✦','🌸'][i%6];
+  s.style.left=rnd(0,100)+'vw';
+  s.style.fontSize=rnd(14,30)+'px';
+  s.style.animationDuration=rnd(9,18)+'s';
+  s.style.animationDelay=-rnd(0,18)+'s';
+  bg.appendChild(s);
+}
+
+/* Falling petals & hearts */
+function petalSvg(c){return `<svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 1C5 5 3 12 11 21 19 12 17 5 11 1Z" fill="${c}"/><path d="M11 1v8" stroke="#fff" stroke-opacity=".5"/></svg>`}
+function shower(count,dur){
+  if(reduce) count=Math.min(count,12);
+  for(let i=0;i<count;i++){
+    const el=document.createElement('span');
+    el.className='fall';
+    const isHeart=Math.random()<.3;
+    el.innerHTML=isHeart?['💗','💖','🩷'][i%3]:petalSvg(['#ffc2d6','#ffb0c8','#ffd9e6','#f7a8bf'][i%4]);
+    el.style.left=rnd(0,100)+'vw';
+    el.style.fontSize=rnd(14,26)+'px';
+    el.style.setProperty('--dx',rnd(-120,120)+'px');
+    el.style.setProperty('--rot',rnd(-540,540)+'deg');
+    el.style.animationDuration=rnd(dur*.7,dur*1.3)+'s';
+    el.style.animationDelay=rnd(0,2.5)+'s';
+    fx.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+shower(45,6);
+
+/* Runaway No button */
+const no=document.getElementById('no');
+function dodge(e){
+  if(e){e.preventDefault();e.stopPropagation();}
+  const w=no.offsetWidth,h=no.offsetHeight,m=12;
+  const maxX=innerWidth-w-m, maxY=innerHeight-h-m;
+  let x,y,tries=0;
+  const yb=document.getElementById('yes').getBoundingClientRect();
+  do{ x=rnd(m,maxX); y=rnd(m,maxY); tries++; }
+  while(tries<20 && x<yb.right+10 && x+w>yb.left-10 && y<yb.bottom+10 && y+h>yb.top-10);
+  if(!no.classList.contains('run')){
+    const r=no.getBoundingClientRect();
+    no.classList.add('run'); no.style.left=r.left+'px'; no.style.top=r.top+'px';
+    void no.offsetWidth;
+  }
+  no.style.left=x+'px'; no.style.top=y+'px';
+}
+['mouseenter','pointerdown','touchstart','click','focus'].forEach(ev=>no.addEventListener(ev,dodge,{passive:false}));
+addEventListener('resize',()=>{ if(no.classList.contains('run')) dodge(); });
+
+/* Soft chime via Web Audio */
+function chime(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [783.99,987.77,1174.66,1567.98].forEach((f,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.14;
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.1);
+      o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+1.2);
+    });
+  }catch(e){}
+}
+
+/* Confetti canvas */
+const cv=document.createElement('canvas');
+cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30';
+document.body.appendChild(cv);
+const cx=cv.getContext('2d');let parts=[],raf;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
+size();addEventListener('resize',size);
+function burst(){
+  const cols=['#ff8fb3','#ffd1e0','#f3c88f','#c99a86','#fff','#b8e0ff','#d6c2ff','#ffe28a'];
+  for(let i=0;i<220;i++){
+    const side=i%3, ox=side===0?.2:side===1?.5:.8;
+    const a=rnd(-Math.PI*.95,-Math.PI*.05), v=rnd(8,20);
+    parts.push({x:innerWidth*ox,y:innerHeight*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
+      s:rnd(6,11),c:cols[i%cols.length],r:rnd(0,6),vr:rnd(-.3,.3),life:1,round:Math.random()<.4});
+  }
+  if(!raf) loop();
+}
+function loop(){
+  cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);
+  parts.forEach(p=>{
+    p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=.004;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.max(p.life,0);cx.fillStyle=p.c;
+    if(p.round){cx.beginPath();cx.arc(0,0,p.s/2,0,7);cx.fill()}else cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);
+    cx.restore();
+  });
+  raf=parts.length?requestAnimationFrame(loop):null;
+  if(!raf)cx.clearRect(0,0,innerWidth,innerHeight);
+}
+
+/* Yes! */
+document.getElementById('yes').addEventListener('click',()=>{
+  chime(); burst(); shower(70,5);
+  setTimeout(burst,450); setTimeout(burst,1000);
+  no.style.display='none';
+  const ask=document.getElementById('ask'),th=document.getElementById('thanks');
+  ask.style.display='none'; th.style.display='block'; th.classList.add('view');
+});
+</script>
+</body>
+</html>
